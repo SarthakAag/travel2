@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.example.travel.model.Flight;
 import com.example.travel.repository.FlightRepository;
+import com.example.travel.service.FlightSeatService;
+import com.example.travel.service.FlightStatusService; // ✅ NEW
 
 @RestController
 @RequestMapping("/api/admin/flights")
@@ -21,22 +23,53 @@ import com.example.travel.repository.FlightRepository;
 public class AdminFlightController {
 
     private final FlightRepository flightRepository;
+    private final FlightStatusService flightStatusService;
+    private final FlightSeatService flightSeatService; // ✅ NEW
 
-    public AdminFlightController(FlightRepository flightRepository) {
+    public AdminFlightController(
+            FlightRepository flightRepository,
+            FlightStatusService flightStatusService,
+            FlightSeatService flightSeatService // ✅ NEW
+    ) {
         this.flightRepository = flightRepository;
+        this.flightStatusService = flightStatusService;
+        this.flightSeatService = flightSeatService;
     }
 
     // ✅ ADD flight (ADMIN)
     @PostMapping(consumes = "application/json")
     public Flight addFlight(@RequestBody Flight flight) {
-        // ❌ DO NOT set ID manually
-        return flightRepository.save(flight);
+
+        // Save flight
+        Flight savedFlight = flightRepository.save(flight);
+
+        // ✅ Create initial live status safely
+        flightStatusService.initStatusForFlight(savedFlight.getId());
+
+        // ✅ AUTO-GENERATE SEATS (BY FLIGHT NUMBER)
+        flightSeatService.generateSeats(savedFlight.getFlightNumber());
+
+        return savedFlight;
     }
 
     // ✅ VIEW all flights (ADMIN)
     @GetMapping
     public List<Flight> getAllFlights() {
         return flightRepository.findAll();
+    }
+
+    // ✅ GET flight by ID (ADMIN)
+    @GetMapping("/{id}")
+    public Flight getFlightById(@PathVariable String id) {
+        return flightRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Flight not found"));
+    }
+
+    // ✅ GET flight by flight number (ADMIN)
+    @GetMapping("/by-number/{flightNumber}")
+    public Flight getFlightByNumber(@PathVariable String flightNumber) {
+        return flightRepository.findByFlightNumber(flightNumber)
+                .orElseThrow(() -> new RuntimeException("Flight not found"));
     }
 
     // ✅ DELETE flight (ADMIN)

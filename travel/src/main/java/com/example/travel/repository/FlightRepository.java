@@ -1,6 +1,7 @@
 package com.example.travel.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.mongodb.repository.MongoRepository;
 
@@ -15,4 +16,6 @@ public interface FlightRepository extends MongoRepository<Flight, String> {
             String destination,
             String date
     );
+
+    Optional<Flight> findByFlightNumber(String flightNumber);
 }

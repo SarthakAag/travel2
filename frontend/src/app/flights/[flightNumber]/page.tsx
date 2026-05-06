@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Reviews from '@/components/Reviews';
+import SeatMap from '@/components/SeatMap';
+import PriceHistoryChart from '@/components/PriceHistoryChart';
 
 type Flight = {
   id: string;
@@ -16,16 +18,20 @@ type Flight = {
 };
 
 export default function FlightDetailsPage() {
-  const { flightId } = useParams<{ flightId: string }>();
+
+  const { flightNumber } = useParams<{ flightNumber: string }>();
+
   const [flight, setFlight] = useState<Flight | null>(null);
+  const [selectedSeat, setSelectedSeat] = useState<any>(null);
 
+  // Load flight
   useEffect(() => {
-    if (!flightId) return;
+    if (!flightNumber) return;
 
-    fetch(`http://localhost:8080/api/flights/${flightId}`)
+    fetch(`http://localhost:8080/api/flights/number/${flightNumber}`)
       .then(res => res.json())
       .then(setFlight);
-  }, [flightId]);
+  }, [flightNumber]);
 
   if (!flight) {
     return (
@@ -35,10 +41,15 @@ export default function FlightDetailsPage() {
     );
   }
 
+  const totalPrice =
+    flight.price + (selectedSeat?.price || 0);
+
   return (
     <div style={page}>
-      {/* ================= HERO FLIGHT CARD ================= */}
+
+      {/* ================= FLIGHT INFO ================= */}
       <div style={heroCard}>
+
         <div style={heroTop}>
           <h1 style={title}>{flight.flightNumber}</h1>
 
@@ -49,31 +60,79 @@ export default function FlightDetailsPage() {
         </div>
 
         <p style={route}>
-          {flight.source} <span style={arrow}>→</span> {flight.destination}
+          {flight.source} <span style={arrow}>→</span>{' '}
+          {flight.destination}
         </p>
 
         <div style={infoGrid}>
+
           <div style={infoBox}>
             <span style={label}>Date</span>
             <p style={value}>{flight.date}</p>
           </div>
 
           <div style={infoBox}>
-            <span style={label}>Price</span>
+            <span style={label}>Base Price</span>
             <p style={price}>₹{flight.price}</p>
           </div>
 
           <div style={infoBox}>
-            <span style={label}>Comfort</span>
-            <p style={value}>Economy</p>
+            <span style={label}>Seat</span>
+            <p style={value}>
+              {selectedSeat
+                ? `${selectedSeat.seatNumber} (${selectedSeat.seatType})`
+                : 'Not selected'}
+            </p>
           </div>
+
+          <div style={infoBox}>
+            <span style={label}>Total Price</span>
+            <p style={totalPriceStyle}>₹{totalPrice}</p>
+          </div>
+
         </div>
       </div>
 
+
+      {/* ================= SEAT SELECTION ================= */}
+      <div style={sectionCard}>
+        <h2 style={sectionTitle}>🪑 Choose Your Seat</h2>
+
+        <SeatMap
+          flightNumber={flight.flightNumber}
+          onSelect={seat => setSelectedSeat(seat)}
+        />
+
+        {selectedSeat && (
+          <div style={seatSummary}>
+            Selected Seat:{' '}
+            <strong>
+              {selectedSeat.seatNumber} · {selectedSeat.seatType}
+            </strong>{' '}
+            · +₹{selectedSeat.price}
+          </div>
+        )}
+      </div>
+
+
+      {/* ================= PRICE HISTORY ================= */}
+      <div style={sectionCard}>
+        <h2 style={sectionTitle}>📈 Price History</h2>
+
+        <PriceHistoryChart
+          flightNumber={flight.flightNumber}
+        />
+      </div>
+
+
       {/* ================= REVIEWS ================= */}
       <div style={reviewsSection}>
-        <Reviews targetId={flight.id} targetType="FLIGHT" />
+        <Reviews
+          targetId={flight.id}
+          targetType="FLIGHT"
+        />
       </div>
+
     </div>
   );
 }
@@ -169,7 +228,6 @@ const label: React.CSSProperties = {
   fontSize: 12,
   color: '#6b7280',
   textTransform: 'uppercase',
-  letterSpacing: 0.6,
 };
 
 const value: React.CSSProperties = {
@@ -183,6 +241,39 @@ const price: React.CSSProperties = {
   fontSize: 20,
   fontWeight: 800,
   color: '#16a34a',
+};
+
+const totalPriceStyle: React.CSSProperties = {
+  marginTop: 4,
+  fontSize: 22,
+  fontWeight: 800,
+  color: '#2563eb',
+};
+
+const sectionCard: React.CSSProperties = {
+  background: '#fff',
+  width: '100%',
+  maxWidth: 950,
+  marginTop: 32,
+  padding: 24,
+  borderRadius: 22,
+  border: '1px solid #e5e7eb',
+  boxShadow: '0 12px 30px rgba(0,0,0,0.06)',
+};
+
+const sectionTitle: React.CSSProperties = {
+  marginBottom: 16,
+  fontSize: 22,
+  fontWeight: 700,
+};
+
+const seatSummary: React.CSSProperties = {
+  marginTop: 14,
+  padding: 12,
+  background: '#ecfeff',
+  borderRadius: 10,
+  border: '1px solid #67e8f9',
+  fontWeight: 600,
 };
 
 const reviewsSection: React.CSSProperties = {

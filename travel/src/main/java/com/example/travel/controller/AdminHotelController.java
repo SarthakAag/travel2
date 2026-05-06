@@ -12,52 +12,34 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.travel.model.Hotel;
-import com.example.travel.model.Review;
-import com.example.travel.model.ReviewTargetType;
 import com.example.travel.repository.HotelRepository;
-import com.example.travel.repository.ReviewRepository;
 
 @RestController
 @RequestMapping("/api/admin/hotels")
 @CrossOrigin(origins = "http://localhost:3000")
 public class AdminHotelController {
 
-    private final HotelRepository hotelRepo;
-    private final ReviewRepository reviewRepo;
+    private final HotelRepository hotelRepository;
 
-    public AdminHotelController(
-            HotelRepository hotelRepo,
-            ReviewRepository reviewRepo
-    ) {
-        this.hotelRepo = hotelRepo;
-        this.reviewRepo = reviewRepo;
+    public AdminHotelController(HotelRepository hotelRepository) {
+        this.hotelRepository = hotelRepository;
     }
 
-    // ================= ADD HOTEL =================
-    @PostMapping
-    public Hotel addHotel(@RequestBody Hotel hotel) {
-        return hotelRepo.save(hotel);
-    }
-
-    // ================= GET ALL HOTELS =================
+    // ✅ GET all hotels
     @GetMapping
     public List<Hotel> getAllHotels() {
-        return hotelRepo.findAll();
+        return hotelRepository.findAll();
     }
 
-    // ================= DELETE HOTEL =================
+    // ✅ CREATE hotel
+    @PostMapping
+    public Hotel addHotel(@RequestBody Hotel hotel) {
+        return hotelRepository.save(hotel);
+    }
+
+    // ✅ DELETE hotel
     @DeleteMapping("/{id}")
     public void deleteHotel(@PathVariable String id) {
-        hotelRepo.deleteById(id);
-    }
-
-    // ================= GET HOTEL REVIEWS (ADMIN) =================
-    @GetMapping("/{hotelId}/reviews")
-    public List<Review> getHotelReviews(@PathVariable String hotelId) {
-
-        return reviewRepo.findByTargetIdAndTargetType(
-                hotelId,
-                ReviewTargetType.HOTEL
-        );
+        hotelRepository.deleteById(id);
     }
 }

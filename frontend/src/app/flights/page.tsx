@@ -25,7 +25,10 @@ export default function FlightsPage() {
 
   const loadFlights = async () => {
     const res = await fetch('http://localhost:8080/api/flights');
-    setFlights(await res.json());
+    const data = await res.json();
+
+    // ✅ ensure flights is always an array
+    setFlights(Array.isArray(data) ? data : data?.data ?? []);
   };
 
   useEffect(() => {
@@ -90,7 +93,6 @@ export default function FlightsPage() {
                 ₹{f.price}
               </p>
 
-              {/* ⭐ RATING */}
               <p style={{ marginTop: 6 }}>
                 ⭐ {f.averageRating?.toFixed(1) || '0.0'}{' '}
                 <span style={muted}>
@@ -99,14 +101,44 @@ export default function FlightsPage() {
               </p>
             </div>
 
-            {/* ACTIONS */}
+            {/* ===== ACTION BUTTONS ===== */}
             <div style={actions}>
+              {/* 🌍 LIVE STATUS — PUBLIC */}
               <button
-                style={primaryBtn}
-                onClick={() => bookFlight(f)}
+                style={secondaryBtn}
+                onClick={() =>
+                  router.push(`/flights/status/${f.id}`)
+                }
               >
-                Book Flight
+                Live Status
               </button>
+
+              {/* 🔒 BOOK FLIGHT — LOGIN REQUIRED */}
+              {user ? (
+<button
+  style={primaryBtn}
+  onClick={() =>
+    router.push(`/flights/${f.flightNumber}/book`)
+  }
+>
+  Book Flight
+</button>
+
+              ) : (
+                <button
+                  style={{
+                    ...primaryBtn,
+                    background: '#e5e7eb',
+                    color: '#6b7280',
+                    cursor: 'not-allowed',
+                  }}
+                  onClick={() =>
+                    alert('Please login to book a flight')
+                  }
+                >
+                  Login to Book
+                </button>
+              )}
 
               <button
                 style={secondaryBtn}

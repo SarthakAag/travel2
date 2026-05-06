@@ -27,7 +27,10 @@ export default function AdminFlightsPage() {
   // ================= LOAD FLIGHTS =================
   const loadFlights = async () => {
     const res = await fetch('http://localhost:8080/api/admin/flights');
-    setFlights(await res.json());
+    const data = await res.json();
+
+    // ✅ ensure flights is always an array
+    setFlights(Array.isArray(data) ? data : data?.data ?? []);
   };
 
   useEffect(() => {
@@ -144,6 +147,18 @@ export default function AdminFlightsPage() {
 
             {/* ===== ACTION BUTTONS ===== */}
             <div style={btnGroup}>
+              {/* 🔥 NEW: MANAGE FLIGHT STATUS */}
+              <button
+                style={secondaryBtn}
+                onClick={() =>
+                  router.push(
+                    `/admin/flight-status?flightId=${f.id}`
+                  )
+                }
+              >
+                Manage Status
+              </button>
+
               <button
                 style={secondaryBtn}
                 onClick={() =>
@@ -240,6 +255,7 @@ const btnGroup: React.CSSProperties = {
   display: 'flex',
   gap: 10,
   marginTop: 12,
+  flexWrap: 'wrap',
 };
 
 const grid: React.CSSProperties = {

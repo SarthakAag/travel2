@@ -13,6 +13,7 @@ type Hotel = {
   imageUrl: string;
 };
 
+
 export default function AdminHotelsPage() {
   const [hotels, setHotels] = useState<Hotel[]>([]);
   const [form, setForm] = useState({

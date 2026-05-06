@@ -7,42 +7,121 @@
   position: relative;
 }
 
-/* Gradient overlay instead of flat dark */
+/* Gradient overlay */
 .overlay {
   min-height: 100vh;
   background: linear-gradient(
     to bottom,
-    rgba(0, 0, 0, 0.55),
+    rgba(0, 0, 0, 0.6),
     rgba(0, 0, 0, 0.35),
-    rgba(0, 0, 0, 0.6)
+    rgba(0, 0, 0, 0.7)
   );
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   text-align: center;
-  padding: 2rem;
+  padding: 1.5rem;
 }
 
 /* Title */
 .title {
-  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-size: clamp(2.4rem, 5vw, 4rem);
   font-weight: 800;
   letter-spacing: -0.03em;
-  margin-bottom: 1rem;
+  margin-bottom: 0.75rem;
+  animation: fadeUp 0.8s ease-out forwards;
 }
 
 /* Subtitle */
 .subtitle {
-  font-size: 1.2rem;
-  max-width: 520px;
+  font-size: 1.15rem;
+  max-width: 540px;
   opacity: 0.9;
   line-height: 1.6;
+  margin-bottom: 2.2rem;
+  animation: fadeUp 0.8s ease-out forwards;
+  animation-delay: 0.15s;
 }
+
+/* 🔥 CARD */
+.trackerCard {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  padding: 24px;
+  border-radius: 18px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+  animation: fadeUp 0.8s ease-out forwards;
+  animation-delay: 0.25s;
+}
+
+.cardTitle {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: #111827;
+}
+
+.cardDesc {
+  font-size: 0.95rem;
+  color: #374151;
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+/* INPUT */
+.inputGroup {
+  position: relative;
+}
+
+.input {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid #d1d5db;
+  margin-bottom: 14px;
+  font-size: 15px;
+  outline: none;
+}
+
+.input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+}
+
+/* BUTTON */
+.trackBtn {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.trackBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.35);
+}
+
+/* HELPER */
+.helperText {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #4b5563;
+}
+
+/* Animation */
 @keyframes fadeUp {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
@@ -50,11 +129,13 @@
   }
 }
 
-.title,
-.subtitle {
-  animation: fadeUp 0.8s ease-out forwards;
-}
+/* 📱 MOBILE OPTIMIZATION */
+@media (max-width: 480px) {
+  .trackerCard {
+    padding: 20px;
+  }
 
-.subtitle {
-  animation-delay: 0.15s;
+  .subtitle {
+    font-size: 1.05rem;
+  }
 }

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Reviews from '@/components/Reviews';
+import RoomGrid from '@/components/rooms/RoomGrid';
 
 type Hotel = {
   id: string;
@@ -41,11 +42,7 @@ export default function HotelDetailsPage() {
       {/* ================= HERO IMAGE ================= */}
       {hotel.imageUrl && (
         <div style={heroWrap}>
-          <img
-            src={hotel.imageUrl}
-            alt={hotel.name}
-            style={heroImage}
-          />
+          <img src={hotel.imageUrl} alt={hotel.name} style={heroImage} />
           <div style={heroOverlay} />
         </div>
       )}
@@ -53,15 +50,11 @@ export default function HotelDetailsPage() {
       {/* ================= HOTEL CARD ================= */}
       <div style={card}>
         <h1 style={title}>{hotel.name}</h1>
-
         <p style={city}>{hotel.city}</p>
 
-        {/* ⭐ RATING */}
         <div style={ratingRow}>
           <span style={star}>⭐</span>
-          <strong>
-            {hotel.averageRating?.toFixed(1) || '0.0'}
-          </strong>
+          <strong>{hotel.averageRating?.toFixed(1) || '0.0'}</strong>
           <span style={muted}>
             ({hotel.reviewCount || 0} reviews)
           </span>
@@ -85,6 +78,18 @@ export default function HotelDetailsPage() {
         <p style={description}>{hotel.description}</p>
       </div>
 
+      {/* ================= ROOM SELECTION ================= */}
+      <div style={roomWrap}>
+        <h2 style={sectionTitle}>Choose Your Room</h2>
+
+        <RoomGrid
+          hotelId={hotel.id}
+          onSelect={room => {
+            console.log('Selected room:', room);
+          }}
+        />
+      </div>
+
       {/* ================= REVIEWS ================= */}
       <div style={reviewsWrap}>
         <Reviews targetId={hotel.id} targetType="HOTEL" />
@@ -96,7 +101,7 @@ export default function HotelDetailsPage() {
 /* ================= STYLES ================= */
 
 const page: React.CSSProperties = {
-  paddingTop: 96, // navbar safe
+  paddingTop: 96,
   paddingBottom: 40,
   background: '#f5f6fa',
   minHeight: '100vh',
@@ -109,18 +114,15 @@ const loadingWrap: React.CSSProperties = {
 
 const heroWrap: React.CSSProperties = {
   position: 'relative',
-  height: 'clamp(240px, 45vw, 420px)', // bigger on desktop
+  height: 'clamp(240px, 45vw, 420px)',
   maxHeight: 420,
   overflow: 'hidden',
 };
-
-
 
 const heroImage: React.CSSProperties = {
   width: '100%',
   height: '100%',
   objectFit: 'cover',
-  objectPosition: 'center',
 };
 
 const heroOverlay: React.CSSProperties = {
@@ -140,9 +142,20 @@ const card: React.CSSProperties = {
   boxShadow: '0 16px 40px rgba(0,0,0,0.12)',
 };
 
+const roomWrap: React.CSSProperties = {
+  maxWidth: 900,
+  margin: '40px auto 0',
+  padding: '0 16px',
+};
+
+const sectionTitle: React.CSSProperties = {
+  fontSize: 22,
+  fontWeight: 700,
+  marginBottom: 16,
+};
+
 const title: React.CSSProperties = {
   fontSize: 'clamp(24px, 3vw, 32px)',
-  marginBottom: 4,
 };
 
 const city: React.CSSProperties = {
@@ -172,7 +185,6 @@ const label: React.CSSProperties = {
   fontSize: 12,
   color: '#6b7280',
   textTransform: 'uppercase',
-  letterSpacing: 0.4,
 };
 
 const price: React.CSSProperties = {
@@ -183,7 +195,6 @@ const price: React.CSSProperties = {
 const perNight: React.CSSProperties = {
   fontSize: 14,
   color: '#6b7280',
-  fontWeight: 400,
 };
 
 const description: React.CSSProperties = {
@@ -193,9 +204,8 @@ const description: React.CSSProperties = {
 
 const reviewsWrap: React.CSSProperties = {
   maxWidth: 900,
-  margin: '36px auto 0',
-  paddingLeft: 16,
-  paddingRight: 16,
+  margin: '40px auto 0',
+  padding: '0 16px',
 };
 
 const muted: React.CSSProperties = {

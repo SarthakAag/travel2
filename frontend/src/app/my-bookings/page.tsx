@@ -16,6 +16,7 @@ type Booking = {
 export default function MyBookingsPage() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [user, setUser] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
 
   // Load logged-in user
   useEffect(() => {
@@ -23,21 +24,29 @@ export default function MyBookingsPage() {
     if (storedUser) setUser(JSON.parse(storedUser));
   }, []);
 
-  // Load user's bookings
   const loadBookings = async () => {
     if (!user) return;
 
     const res = await fetch(
       `http://localhost:8080/api/bookings/user/${user.id}`
     );
-    setBookings(await res.json());
+
+    const data = await res.json();
+    setBookings(data);
+    setLoading(false);
   };
 
+  // 🔄 AUTO REFRESH BOOKINGS
   useEffect(() => {
+    if (!user) return;
+
     loadBookings();
+
+    const interval = setInterval(loadBookings, 10000);
+
+    return () => clearInterval(interval);
   }, [user]);
 
-  // Cancel booking
   const cancelBooking = async (bookingId: string, reason: string) => {
     if (!reason || !user) return;
 
@@ -50,7 +59,6 @@ export default function MyBookingsPage() {
     loadBookings();
   };
 
-  // Refund message helper
   const getRefundMessage = (status: string) => {
     switch (status) {
       case 'PENDING':
@@ -64,6 +72,14 @@ export default function MyBookingsPage() {
     }
   };
 
+  if (loading) {
+    return (
+      <div style={{ paddingTop: 120, textAlign: 'center' }}>
+        Loading bookings...
+      </div>
+    );
+  }
+
   return (
     <div style={page}>
       <h1 style={title}>My Bookings</h1>
@@ -75,9 +91,10 @@ export default function MyBookingsPage() {
       <div style={grid}>
         {bookings.map(b => (
           <div key={b.id} style={card}>
-            {/* ===== HEADER ===== */}
+            {/* HEADER */}
             <div style={header}>
               <span style={bookingId}>#{b.id}</span>
+
               <span
                 style={{
                   ...statusBadge,
@@ -89,7 +106,7 @@ export default function MyBookingsPage() {
               </span>
             </div>
 
-            {/* ===== DETAILS ===== */}
+            {/* DETAILS */}
             <div style={details}>
               <div>
                 <span style={label}>Amount Paid</span>
@@ -102,7 +119,7 @@ export default function MyBookingsPage() {
               </div>
             </div>
 
-            {/* ===== REFUND TRACKER ===== */}
+            {/* REFUND STATUS */}
             {b.cancelled && (
               <div style={refundBox}>
                 <p>
@@ -120,9 +137,9 @@ export default function MyBookingsPage() {
                   {getRefundMessage(b.refundStatus)}
                 </p>
 
-                {/* Timeline */}
                 <div style={timeline}>
                   <span style={step(true)}>● Initiated</span>
+
                   <span
                     style={step(
                       ['PROCESSED', 'COMPLETED'].includes(
@@ -132,6 +149,7 @@ export default function MyBookingsPage() {
                   >
                     ● Processed
                   </span>
+
                   <span
                     style={step(b.refundStatus === 'COMPLETED')}
                   >
@@ -141,7 +159,7 @@ export default function MyBookingsPage() {
               </div>
             )}
 
-            {/* ===== CANCEL ===== */}
+            {/* CANCEL */}
             {!b.cancelled && user?.id === b.userId && (
               <select
                 style={select}
@@ -172,7 +190,7 @@ export default function MyBookingsPage() {
   );
 }
 
-/* ================= STYLES ================= */
+/* STYLES */
 
 const page: React.CSSProperties = {
   paddingTop: 96,
@@ -205,10 +223,7 @@ const card: React.CSSProperties = {
 const header: React.CSSProperties = {
   display: 'flex',
   justifyContent: 'space-between',
-  alignItems: 'center',
   marginBottom: 12,
-  flexWrap: 'wrap',
-  gap: 8,
 };
 
 const bookingId: React.CSSProperties = {
@@ -246,7 +261,6 @@ const refundBox: React.CSSProperties = {
   padding: 14,
   background: '#f9fafb',
   borderRadius: 12,
-  border: '1px solid #e5e7eb',
 };
 
 const refundStatus: React.CSSProperties = {
@@ -255,7 +269,6 @@ const refundStatus: React.CSSProperties = {
 
 const refundMessage: React.CSSProperties = {
   fontSize: 14,
-  color: '#555',
   marginTop: 4,
 };
 
@@ -263,22 +276,18 @@ const timeline: React.CSSProperties = {
   display: 'flex',
   gap: 12,
   marginTop: 10,
-  flexWrap: 'wrap',
 };
 
 const step = (active: boolean): React.CSSProperties => ({
   color: active ? '#16a34a' : '#d1d5db',
-  fontSize: 14,
-  fontWeight: 500,
 });
 
 const select: React.CSSProperties = {
   marginTop: 14,
   width: '100%',
-  padding: '10px 12px',
+  padding: '10px',
   borderRadius: 10,
   border: '1px solid #d1d5db',
-  cursor: 'pointer',
 };
 
 const muted: React.CSSProperties = {
